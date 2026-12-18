@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MilkTrack - Payments</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f8f4;
+            color: #26332a;
+        }
+
+        header {
+            background: #16834b;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #106b3c;
+            padding: 10px 16px;
+            border-radius: 6px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .panel {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #16834b;
+            margin-bottom: 20px;
+            font-size: 21px;
+        }
+
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 15px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd8ce;
+            border-radius: 7px;
+            font-size: 15px;
+            background: white;
+        }
+
+        button {
+            background: #16834b;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #106b3c;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            border-left: 5px solid #16834b;
+        }
+
+        .summary-card p {
+            color: #66736a;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h3 {
+            font-size: 23px;
+            color: #16834b;
+        }
+
+        .success {
+            background: #d9f5e3;
+            color: #176b39;
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .error {
+            background: #ffe0e0;
+            color: #a32121;
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .info {
+            background: #edf7ef;
+            color: #386246;
+            padding: 12px;
+            border-radius: 7px;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e5ece6;
+        }
+
+        th {
+            background: #e7f5eb;
+            color: #176b39;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 22px;
+        }
+
+        .payment-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        @media(max-width: 800px) {
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            header {
+                padding: 18px;
+            }
+
+            header h1 {
+                font-size: 21px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .summary-card {
+                padding: 15px;
+            }
+
+            .summary-card h3 {
+                font-size: 19px;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            .payment-form {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .filter-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>MilkTrack - Vendor Payments</h1>
+    <a href="/">Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+    <!-- Success and error messages -->
+
+    <div class="success" th:if="${success}" th:text="${success}"></div>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <!-- Vendor and month selection -->
+
+    <section class="panel">
+        <h2>Select Vendor and Month</h2>
+
+        <form action="/payments" method="get" class="filter-form">
+
+            <div class="field">
+                <label>Select Vendor</label>
+                <select name="vendorId" required>
+                    <option value="">Choose Vendor</option>
+
+                    <option th:each="vendor : ${vendors}"
+                            th:value="${vendor.vendorId}"
+                            th:text="${vendor.vendorId + ' - ' + vendor.name}"
+                            th:selected="${selectedVendorId != null and selectedVendorId == vendor.vendorId}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Select Month</label>
+                <input type="month"
+                       name="month"
+                       th:value="${selectedMonth}"
+                       required>
+            </div>
+
+            <button type="submit">View Details</button>
+
+        </form>
+    </section>
+
+    <!-- Vendor payment details -->
+
+    <div th:if="${selectedVendor != null}">
+
+        <section class="panel">
+            <h2>
+                Payment Details -
+                <span th:text="${selectedVendor.name}"></span>
+            </h2>
+
+            <div class="summary">
+
+                <div class="summary-card">
+                    <p>Monthly Earnings</p>
+                    <h3>
+                        ₹<span th:text="${#numbers.formatDecimal(earnings, 1, 2)}">0.00</span>
+                    </h3>
+                </div>
+
+                <div class="summary-card">
+                    <p>Total Paid</p>
+                    <h3>
+                        ₹<span th:text="${#numbers.formatDecimal(paid, 1, 2)}">0.00</span>
+                    </h3>
+                </div>
+
+                <div class="summary-card">
+                    <p>Pending Amount</p>
+                    <h3>
+                        ₹<span th:text="${#numbers.formatDecimal(pending, 1, 2)}">0.00</span>
+                    </h3>
+                </div>
+
+                <div class="summary-card">
+                    <p>Vendor ID</p>
+                    <h3 th:text="${selectedVendor.vendorId}">0</h3>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Add payment form: current month only -->
+
+        <section class="panel"
+                 th:if="${isCurrentMonth}">
+
+            <h2>Record Vendor Payment</h2>
+
+            <form action="/payments/add"
+                  method="post"
+                  class="payment-form">
+
+                <!-- Spring Security CSRF Token -->
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <!-- Vendor ID and selected month -->
+
+                <input type="hidden"
+                       name="vendorId"
+                       th:value="${selectedVendor.vendorId}">
+
+                <input type="hidden"
+                       name="month"
+                       th:value="${selectedMonth}">
+
+                <div class="field">
+                    <label>Payment Amount (₹)</label>
+
+                    <input type="number"
+                           name="amount"
+                           min="0.01"
+                           step="0.01"
+                           th:max="${pending > 0 ? pending : 0}"
+                           placeholder="Enter amount"
+                           required
+                           th:disabled="${pending <= 0}">
+                </div>
+
+                <div class="field">
+                    <label>Payment Mode</label>
+
+                    <select name="paymentMode"
+                            required
+                            th:disabled="${pending <= 0}">
+
+                        <option value="">Select Payment Mode</option>
+                        <option value="Cash">Cash</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Other">Other</option>
+
+                    </select>
+                </div>
+
+                <div class="field full-width">
+                    <label>Remarks (Optional)</label>
+
+                    <input type="text"
+                           name="remarks"
+                           placeholder="Enter payment remarks"
+                           th:disabled="${pending <= 0}">
+                </div>
+
+                <div class="full-width">
+
+                    <button type="submit"
+                            th:disabled="${pending <= 0}">
+                        Record Payment
+                    </button>
+
+                    <p class="info"
+                       th:if="${pending > 0}">
+                        You can make multiple partial payments.
+                        Total payments cannot exceed the pending balance.
+                    </p>
+
+                    <p class="info"
+                       th:if="${pending <= 0}">
+                        No pending amount available for this vendor.
+                    </p>
+
+                </div>
+
+            </form>
+        </section>
+
+        <section class="panel" th:unless="${isCurrentMonth}">
+            <h2>Payment Entry Unavailable</h2>
+            <p class="info">
+                You can view previous months' payment records,
+                but new payments can only be recorded for the current month.
+            </p>
+        </section>
+
+        <!-- Payment history -->
+
+        <section class="panel">
+            <h2>Payment History</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Payment ID</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Payment Mode</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="payment : ${paymentHistory}">
+                            <td th:text="${payment.paymentId}"></td>
+
+                            <td th:text="${#temporals.format(payment.paymentDate, 'dd-MM-yyyy HH:mm')}"></td>
+
+                            <td>
+                                ₹<span th:text="${#numbers.formatDecimal(payment.amount, 1, 2)}"></span>
+                            </td>
+
+                            <td th:text="${payment.paymentMode}"></td>
+
+                            <td th:text="${payment.remarks != null ? payment.remarks : '-'}"></td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(paymentHistory)}">
+                            <td colspan="5" class="empty">
+                                No payments recorded for this month.
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="panel" th:if="${selectedVendor == null}">
+        <p class="empty">
+            Please select a vendor and month to view payment details.
+        </p>
+    </div>
+
+</div>
+
+</body>
+</html>

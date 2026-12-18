@@ -1,0 +1,439 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MilkTrack - Vendor Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f5;
+            color: #26352b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            color: #16834b;
+            font-size: 28px;
+        }
+
+        .back-btn, .edit-btn {
+            text-decoration: none;
+            background: #16834b;
+            color: white;
+            padding: 9px 15px;
+            border-radius: 7px;
+            display: inline-block;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .card h2 {
+            margin-bottom: 22px;
+            color: #16834b;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            padding: 12px;
+            border: 1px solid #d5ded8;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+            width: 100%;
+        }
+
+        input:focus {
+            border-color: #16834b;
+        }
+
+        .submit-btn {
+            margin-top: 22px;
+            background: #16834b;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 7px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #dff5e7;
+            color: #146c37;
+        }
+
+        .error {
+            background: #ffe2e2;
+            color: #a32323;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #edf0ed;
+        }
+
+        th {
+            background: #eaf5ee;
+            color: #16834b;
+        }
+
+        tr:hover {
+            background: #f8fbf9;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 25px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .active-status {
+            background: #dff5e7;
+            color: #146c37;
+        }
+
+        .inactive-status {
+            background: #ffe2e2;
+            color: #a32323;
+        }
+
+        .edit-btn {
+            background: #2563eb;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .edit-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-form {
+            display: inline;
+        }
+
+        .activate-btn, .deactivate-btn {
+            border: none;
+            color: white;
+            padding: 9px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .activate-btn {
+            background: #16834b;
+        }
+
+        .activate-btn:hover {
+            background: #116638;
+        }
+
+        .deactivate-btn {
+            background: #dc2626;
+        }
+
+        .deactivate-btn:hover {
+            background: #b91c1c;
+        }
+
+        @media(max-width: 650px) {
+            .container {
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Vendor Management</h1>
+
+        <a href="/" class="back-btn">Back to Dashboard</a>
+    </div>
+
+    <!-- Registration Form -->
+
+    <div class="card">
+
+        <h2>Register New Vendor</h2>
+
+        <div th:if="${success}"
+             class="message success"
+             th:text="${success}">
+        </div>
+
+        <div th:if="${error}"
+             class="message error"
+             th:text="${error}">
+        </div>
+
+        <form th:action="@{/vendors/add}"
+              th:object="${vendor}"
+              method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Vendor ID (1–500)</label>
+
+                    <input type="number"
+                           th:field="*{vendorId}"
+                           min="1"
+                           max="500"
+                           step="1"
+                           placeholder="Enter Vendor ID"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Vendor Name</label>
+
+                    <input type="text"
+                           th:field="*{name}"
+                           placeholder="Enter vendor name"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mobile Number</label>
+
+                    <input type="tel"
+                           th:field="*{phone}"
+                           placeholder="Enter mobile number"
+                           maxlength="15">
+                </div>
+
+                <div class="form-group">
+                    <label>Village</label>
+
+                    <input type="text"
+                           th:field="*{village}"
+                           placeholder="Enter village name">
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                + Register Vendor
+            </button>
+
+        </form>
+    </div>
+
+    <!-- Registered Vendors -->
+
+    <div class="card">
+
+        <h2>Registered Vendors</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Vendor ID</th>
+                        <th>Vendor Name</th>
+                        <th>Phone Number</th>
+                        <th>Village</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="v : ${vendors}">
+
+                        <td th:text="${v.vendorId}"></td>
+
+                        <td th:text="${v.name}"></td>
+
+                        <td th:text="${v.phone}"></td>
+
+                        <td th:text="${v.village}"></td>
+
+                        <!-- Vendor Status -->
+
+                        <td>
+
+                            <span th:if="${v.active}"
+                                  class="status active-status">
+                                ACTIVE
+                            </span>
+
+                            <span th:unless="${v.active}"
+                                  class="status inactive-status">
+                                INACTIVE
+                            </span>
+
+                        </td>
+
+                        <!-- Vendor Actions -->
+
+                        <td>
+
+                            <div class="action-buttons">
+
+                                <!-- Edit Button -->
+
+                                <a th:href="@{/vendors/edit/{id}(id=${v.vendorId})}"
+                                   class="edit-btn">
+                                    ✏️ Edit
+                                </a>
+
+                                <!-- Deactivate Button -->
+
+                                <form th:if="${v.active}"
+                                      th:action="@{/vendors/deactivate/{id}(id=${v.vendorId})}"
+                                      method="post"
+                                      class="action-form"
+                                      onsubmit="return confirm('Are you sure you want to deactivate this vendor?');">
+
+                                    <input type="hidden"
+                                           th:name="${_csrf.parameterName}"
+                                           th:value="${_csrf.token}">
+
+                                    <button type="submit"
+                                            class="deactivate-btn">
+                                        Deactivate
+                                    </button>
+
+                                </form>
+
+                                <!-- Activate Button -->
+
+                                <form th:unless="${v.active}"
+                                      th:action="@{/vendors/activate/{id}(id=${v.vendorId})}"
+                                      method="post"
+                                      class="action-form"
+                                      onsubmit="return confirm('Are you sure you want to activate this vendor?');">
+
+                                    <input type="hidden"
+                                           th:name="${_csrf.parameterName}"
+                                           th:value="${_csrf.token}">
+
+                                    <button type="submit"
+                                            class="activate-btn">
+                                        Activate
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(vendors)}">
+                        <td colspan="6" class="empty">
+                            No vendors registered yet.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

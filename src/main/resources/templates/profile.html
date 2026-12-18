@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Profile - MilkTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f7f4;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .profile-container {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-icon {
+            width: 85px;
+            height: 85px;
+            background: #e5f5eb;
+            color: #174c35;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 15px;
+        }
+
+        h2 {
+            color: #174c35;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #718078;
+            font-size: 14px;
+        }
+
+        .profile-details {
+            background: #f7faf8;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .detail-label {
+            color: #718078;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            color: #174c35;
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .detail-value:last-child {
+            margin-bottom: 0;
+        }
+
+        .account-status {
+            display: inline-block;
+            background: #d1e7dd;
+            color: #0f5132;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            text-align: center;
+            padding: 13px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .dashboard-btn {
+            background: #21844e;
+            color: white;
+        }
+
+        .password-btn {
+            background: #174c35;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        @media(max-width: 450px) {
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="profile-container">
+
+    <div class="profile-header">
+
+        <div class="profile-icon">
+            👤
+        </div>
+
+        <h2>Admin Profile</h2>
+
+        <p class="subtitle">
+            MilkTrack Administrator Account
+        </p>
+
+    </div>
+
+    <div class="profile-details">
+
+        <p class="detail-label">Username</p>
+
+        <p class="detail-value"
+           th:text="${username}">
+            admin
+        </p>
+
+        <p class="detail-label">Account Status</p>
+
+        <span class="account-status">
+            Active
+        </span>
+
+    </div>
+
+    <div class="buttons">
+
+        <a th:href="@{/}" class="btn dashboard-btn">
+            Back to Dashboard
+        </a>
+
+        <a th:href="@{/change-password}" class="btn password-btn">
+            Change Password
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

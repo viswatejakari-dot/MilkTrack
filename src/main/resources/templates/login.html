@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MilkTrack - Admin Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #e5f5e9, #f4f8f4);
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 40px 32px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.09);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            width: 65px;
+            height: 65px;
+            background: #16834b;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            margin: 0 auto 15px;
+        }
+
+        .logo h1 {
+            color: #16834b;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .logo p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        h2 {
+            color: #26332a;
+            font-size: 21px;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 9px;
+            color: #34443a;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccd8ce;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #16834b;
+            box-shadow: 0 0 0 2px rgba(22, 131, 75, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #16834b;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        button:hover {
+            background: #106b3c;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 14px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .error {
+            background: #ffe3e3;
+            color: #a32121;
+        }
+
+        .success {
+            background: #d9f5e3;
+            color: #176b39;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #888;
+            font-size: 12px;
+        }
+
+        @media(max-width: 480px) {
+            .login-container {
+                padding: 32px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="logo">
+        <div class="logo-icon">🥛</div>
+        <h1>MilkTrack</h1>
+        <p>Milk Collection Management System</p>
+    </div>
+
+    <h2>Admin Login</h2>
+
+    <div class="message error"
+         th:if="${param.error}">
+        Invalid username or password. Please try again.
+    </div>
+
+    <div class="message success"
+         th:if="${param.logout}">
+        You have been logged out successfully.
+    </div>
+
+    <form th:action="@{/login}" method="post">
+
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <div class="field">
+            <label for="username">Username</label>
+
+            <input type="text"
+                   id="username"
+                   name="username"
+                   placeholder="Enter admin username"
+                   autocomplete="username"
+                   required>
+        </div>
+
+        <div class="field">
+            <label for="password">Password</label>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Enter admin password"
+                   autocomplete="current-password"
+                   required>
+        </div>
+
+        <button type="submit">Login to MilkTrack</button>
+
+    </form>
+
+    <div class="footer">
+        MilkTrack Admin Portal
+    </div>
+
+</div>
+
+</body>
+</html>

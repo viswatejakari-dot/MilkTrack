@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MilkTrack - Monthly Buyer Report</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #263445;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #173b67;
+            font-size: 27px;
+        }
+
+        .back-btn {
+            background: #173b67;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .filter-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .filter-box form {
+            display: flex;
+            align-items: end;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, button {
+            padding: 11px;
+            border: 1px solid #d5dce5;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #173b67;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card p {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .card h2 {
+            color: #173b67;
+            font-size: 23px;
+        }
+
+        .table-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .table-box h2 {
+            margin-bottom: 18px;
+            color: #173b67;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e8edf3;
+            font-size: 14px;
+        }
+
+        th {
+            background: #edf3fa;
+            color: #173b67;
+        }
+
+        .pending {
+            color: #d35400;
+            font-weight: bold;
+        }
+
+        .paid {
+            color: #16834a;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+        }
+
+        @media(max-width: 900px) {
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            body {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 21px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr 1fr;
+                gap: 9px;
+            }
+
+            .card {
+                padding: 14px;
+            }
+
+            .card h2 {
+                font-size: 18px;
+            }
+
+            .card p {
+                font-size: 12px;
+            }
+
+            .filter-box, .table-box {
+                padding: 14px;
+            }
+
+            .filter-box form {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            input, button {
+                width: 100%;
+            }
+
+            .back-btn {
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Monthly Buyer Report</h1>
+
+        <a th:href="@{/}" class="back-btn">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="filter-box">
+
+        <form th:action="@{/buyers/report}" method="get">
+
+            <div>
+                <label for="month">Select Billing Month</label>
+
+                <input type="month"
+                       id="month"
+                       name="month"
+                       th:value="${selectedMonth}"
+                       required>
+            </div>
+
+            <button type="submit">
+                Generate Report
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="summary">
+
+        <div class="card">
+            <p>Total Milk Sold</p>
+            <h2>
+                <span th:text="${totalLitres}">0</span> L
+            </h2>
+        </div>
+
+        <div class="card">
+            <p>Total Monthly Bills</p>
+            <h2>
+                ₹<span th:text="${totalBill}">0</span>
+            </h2>
+        </div>
+
+        <div class="card">
+            <p>Total Amount Paid</p>
+            <h2 class="paid">
+                ₹<span th:text="${totalPaid}">0</span>
+            </h2>
+        </div>
+
+        <div class="card">
+            <p>Total Pending</p>
+            <h2 class="pending">
+                ₹<span th:text="${totalPending}">0</span>
+            </h2>
+        </div>
+
+    </div>
+
+    <div class="table-box">
+
+        <h2>
+            Buyer-wise Report -
+            <span th:text="${selectedMonth}"></span>
+        </h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Buyer ID</th>
+                    <th>Buyer Name</th>
+                    <th>Phone Number</th>
+                    <th>Delivery Slot</th>
+                    <th>Milk (Litres)</th>
+                    <th>Bill Amount</th>
+                    <th>Paid Amount</th>
+                    <th>Pending Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="buyer : ${buyerReports}">
+
+                    <td th:text="${buyer.buyerId}"></td>
+
+                    <td th:text="${buyer.buyerName}"></td>
+
+                    <td th:text="${buyer.phoneNumber}"></td>
+
+                    <td th:text="${buyer.deliverySlot}"></td>
+
+                    <td th:text="${buyer.litres}"></td>
+
+                    <td>
+                        ₹<span th:text="${buyer.bill}"></span>
+                    </td>
+
+                    <td class="paid">
+                        ₹<span th:text="${buyer.paid}"></span>
+                    </td>
+
+                    <td class="pending">
+                        ₹<span th:text="${buyer.pending}"></span>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(buyerReports)}">
+                    <td colspan="8" class="empty">
+                        No active buyers found.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

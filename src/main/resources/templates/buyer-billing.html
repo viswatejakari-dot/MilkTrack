@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MilkTrack - Buyer Billing</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fa;
+            padding: 20px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+            color: #173b57;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-bottom: 16px;
+            color: #24445d;
+        }
+
+        .filter-form, .payment-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 7px;
+            font-size: 15px;
+            background: white;
+        }
+
+        button, .back-link {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .primary-btn {
+            background: #1769aa;
+            color: white;
+        }
+
+        .success-btn {
+            background: #16834a;
+            color: white;
+        }
+
+        .back-link {
+            background: #e2e8f0;
+            color: #263238;
+            margin-bottom: 18px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .summary-box {
+            background: #f5f8fc;
+            border: 1px solid #e1e8f0;
+            padding: 18px;
+            border-radius: 9px;
+        }
+
+        .summary-box span {
+            display: block;
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .summary-box strong {
+            font-size: 22px;
+            color: #173b57;
+        }
+
+        .pending strong {
+            color: #d35400;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #d9f5e5;
+            color: #176b3a;
+        }
+
+        .error {
+            background: #ffe0e0;
+            color: #a51d1d;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #edf3f8;
+            color: #24445d;
+        }
+
+        .empty {
+            color: #718096;
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .filter-form, .payment-form {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .summary-box strong {
+                font-size: 19px;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/buyers" class="back-link">← Back to Buyers</a>
+
+    <h1>Monthly Buyer Billing</h1>
+    <p class="subtitle">View monthly milk bills and record buyer payments.</p>
+
+    <div th:if="${success}" class="message success" th:text="${success}"></div>
+    <div th:if="${error}" class="message error" th:text="${error}"></div>
+
+    <!-- Buyer and Month Selection -->
+    <div class="card">
+        <h2>Select Buyer and Billing Month</h2>
+
+        <form th:action="@{/buyers/billing}" method="get" class="filter-form">
+
+            <div class="field">
+                <label>Select Monthly Buyer</label>
+                <select name="buyerId" required>
+                    <option value="">-- Select Buyer --</option>
+                    <option th:each="buyer : ${buyers}"
+                            th:value="${buyer.buyerId}"
+                            th:text="${buyer.buyerName}"
+                            th:selected="${selectedBuyerId != null and selectedBuyerId == buyer.buyerId}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Billing Month</label>
+                <input type="month" name="month"
+                       th:value="${selectedMonth}" required>
+            </div>
+
+            <div>
+                <button type="submit" class="primary-btn">View Bill</button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Monthly Bill Summary -->
+    <div class="card" th:if="${selectedBuyerId != null}">
+
+        <h2>Monthly Bill Summary</h2>
+
+        <div class="summary-grid">
+
+            <div class="summary-box">
+                <span>Total Milk Supplied</span>
+                <strong>
+                    <span th:text="${#numbers.formatDecimal(monthlyLitres, 1, 2)} + ' L'"></span>
+                </strong>
+            </div>
+
+            <div class="summary-box">
+                <span>Monthly Bill</span>
+                <strong>
+                    ₹<span th:text="${#numbers.formatDecimal(monthlyBill, 1, 2)}"></span>
+                </strong>
+            </div>
+
+            <div class="summary-box">
+                <span>Total Paid</span>
+                <strong>
+                    ₹<span th:text="${#numbers.formatDecimal(monthlyPaid, 1, 2)}"></span>
+                </strong>
+            </div>
+
+            <div class="summary-box pending">
+                <span>Pending Balance</span>
+                <strong>
+                    ₹<span th:text="${#numbers.formatDecimal(pendingAmount, 1, 2)}"></span>
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Record Payment -->
+    <div class="card"
+         th:if="${selectedBuyerId != null and pendingAmount != null and pendingAmount.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+
+        <h2>Record Buyer Payment</h2>
+
+        <form th:action="@{/buyers/billing/payment}" method="post"
+              class="payment-form">
+
+            <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+            <input type="hidden" name="buyerId" th:value="${selectedBuyerId}">
+            <input type="hidden" name="month" th:value="${selectedMonth}">
+
+            <div class="field">
+                <label>Payment Amount (₹)</label>
+                <input type="number" name="amount" min="0.01"
+                       step="0.01" th:max="${pendingAmount}" required>
+            </div>
+
+            <div class="field">
+                <label>Payment Mode</label>
+                <select name="paymentMode" required>
+                    <option value="">-- Select Mode --</option>
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Remarks (Optional)</label>
+                <input type="text" name="remarks"
+                       placeholder="Enter payment remarks">
+            </div>
+
+            <div style="align-self:end;">
+                <button type="submit" class="success-btn">
+                    Record Payment
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="card"
+         th:if="${selectedBuyerId != null and pendingAmount != null and pendingAmount.compareTo(T(java.math.BigDecimal).ZERO) <= 0}">
+        <h2>Payment Status</h2>
+        <p class="success message">This month's bill is fully paid. No pending balance.</p>
+    </div>
+
+    <!-- Payment History -->
+    <div class="card" th:if="${selectedBuyerId != null}">
+
+        <h2>Payment History</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Payment ID</th>
+                    <th>Date & Time</th>
+                    <th>Amount</th>
+                    <th>Payment Mode</th>
+                    <th>Remarks</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="payment : ${paymentHistory}">
+                    <td th:text="${payment.paymentId}"></td>
+                    <td th:text="${#temporals.format(payment.paymentDate, 'dd-MM-yyyy HH:mm')}"></td>
+                    <td>₹<span th:text="${#numbers.formatDecimal(payment.amount, 1, 2)}"></span></td>
+                    <td th:text="${payment.paymentMode}"></td>
+                    <td th:text="${payment.remarks != null ? payment.remarks : '-'}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(paymentHistory)}">
+                    <td colspan="5" class="empty">No payments recorded for this month.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

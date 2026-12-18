@@ -1,0 +1,992 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MilkTrack Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    background: #f3f7f4;
+    color: #26352c;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #174c35;
+    color: white;
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    overflow-y: auto;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 35px;
+}
+
+.menu a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
+.menu a.active,
+.menu a:hover {
+    background: #28744e;
+}
+
+.logout-section {
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.logout-btn {
+    width: 100%;
+    background: #c0392b;
+    color: white;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.logout-btn:hover { background: #a93226; }
+
+/* Mobile navigation */
+
+.mobile-menu-btn {
+    display: none;
+    background: #174c35;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 15px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-bottom: 15px;
+}
+
+/* Main dashboard */
+
+.main {
+    margin-left: 240px;
+    padding: 30px;
+    min-width: 0;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.header h1 { font-size: 30px; }
+
+.date {
+    color: #718078;
+    margin-top: 8px;
+}
+
+/* Dashboard cards */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.card,
+.section {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px #00000008;
+    margin-bottom: 25px;
+    min-width: 0;
+}
+
+.card p {
+    color: #718078;
+    font-size: 14px;
+}
+
+.card h2 {
+    color: #174c35;
+    margin-top: 12px;
+    font-size: 27px;
+    overflow-wrap: anywhere;
+}
+
+/* Daily Milk Report */
+
+.daily-report {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px #00000008;
+    margin-bottom: 25px;
+}
+
+.daily-report h2 {
+    color: #174c35;
+    margin-bottom: 18px;
+}
+
+.report-date-form {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.report-date-form .form-group {
+    margin-bottom: 0;
+    min-width: 200px;
+}
+
+.report-date-form input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+.report-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.report-card {
+    padding: 18px;
+    border-radius: 10px;
+    background: #f3f7f4;
+    border-left: 4px solid #21844e;
+    min-width: 0;
+}
+
+.report-card h3 {
+    color: #174c35;
+    margin-bottom: 14px;
+    font-size: 18px;
+}
+
+.report-value {
+    margin: 9px 0;
+    color: #718078;
+    font-size: 14px;
+}
+
+.report-value strong {
+    display: block;
+    color: #26352c;
+    font-size: 22px;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+.report-card.total {
+    background: #e5f5eb;
+    border-left-color: #174c35;
+}
+
+/* Buttons */
+
+.add-btn,
+.save-btn {
+    background: #21844e;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.add-btn:hover,
+.save-btn:hover { background: #176b3d; }
+
+.cancel-btn {
+    background: #777;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+/* Collection form */
+
+.form-section {
+    display: none;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 10px #00000008;
+}
+
+.form-section h2 { margin-bottom: 20px; }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+    min-width: 0;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 16px;
+    background: white;
+    min-width: 0;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: 2px solid #21844e;
+    border-color: #21844e;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+/* Messages */
+
+.error {
+    color: #c62828;
+    background: #fdeaea;
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+}
+
+.success {
+    color: #21844e;
+    background: #e5f5eb;
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+}
+
+/* Receipt */
+
+.receipt {
+    background: #e5f5eb;
+    border-left: 5px solid #21844e;
+}
+
+.receipt h2 {
+    color: #174c35;
+    margin-bottom: 15px;
+}
+
+.receipt p {
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
+
+.receipt h3 {
+    margin-top: 18px;
+    color: #21844e;
+}
+
+/* Collection table */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    min-width: 850px;
+}
+
+th, td {
+    text-align: left;
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+    white-space: nowrap;
+}
+
+th {
+    color: #718078;
+    background: #f8faf9;
+}
+
+.status {
+    color: #21844e;
+    background: #e5f5eb;
+    padding: 5px 10px;
+    border-radius: 20px;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+    .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .main { padding: 22px; }
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+    .sidebar {
+        width: 260px;
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: -270px;
+        padding: 22px 16px;
+        transition: left 0.3s ease;
+    }
+
+    .sidebar.open { left: 0; }
+
+    .mobile-menu-btn { display: block; }
+
+    .main {
+        margin-left: 0;
+        padding: 15px;
+        width: 100%;
+    }
+
+    .header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .header h1 { font-size: 25px; }
+
+    .header .add-btn {
+        width: 100%;
+        min-height: 46px;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .card {
+        padding: 15px 12px;
+        margin-bottom: 5px;
+        border-radius: 10px;
+    }
+
+    .card p { font-size: 12px; }
+
+    .card h2 {
+        font-size: 21px;
+        margin-top: 9px;
+    }
+
+    .section,
+    .form-section {
+        padding: 17px 13px;
+        margin-bottom: 18px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+        min-height: 48px;
+        font-size: 16px;
+    }
+
+    .form-actions { flex-direction: column; }
+
+    .form-actions button {
+        width: 100%;
+        min-height: 46px;
+    }
+
+    .receipt h3 { font-size: 19px; }
+
+    .table-wrapper { margin-top: 10px; }
+
+    table { font-size: 13px; }
+
+    th, td { padding: 11px; }
+
+    .mobile-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: #00000055;
+        z-index: 900;
+    }
+
+    .mobile-overlay.show { display: block; }
+
+    .daily-report {
+        padding: 17px 13px;
+        margin-bottom: 18px;
+    }
+
+    .report-date-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .report-date-form .form-group {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .report-date-form button {
+        width: 100%;
+        min-height: 46px;
+    }
+
+    .report-cards {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .report-card {
+        padding: 15px;
+    }
+}
+
+/* Small phones */
+
+@media (max-width: 380px) {
+    .main { padding: 10px; }
+
+    .cards { gap: 7px; }
+
+    .card { padding: 12px 9px; }
+
+    .card h2 { font-size: 18px; }
+
+    .card p { font-size: 11px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="mobile-overlay" id="mobileOverlay"
+     onclick="closeSidebar()"></div>
+
+<!-- Sidebar -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo">🥛 MilkTrack</div>
+
+    <nav class="menu">
+
+        <a href="/" class="active">🏠 Dashboard</a>
+
+        <a href="/vendors">👥 Vendors</a>
+
+        <a href="/vendors">✏️ Edit Vendor</a>
+
+        <a href="#collectionForm"
+           onclick="closeSidebar(); showCollectionForm()">
+            🥛 Milk Collection
+        </a>
+
+        <a href="/payments">💰 Vendor Payments</a>
+
+        <a href="/reports">📊 Reports</a>
+
+        <a href="/buyers">🛒 Buyers Management</a>
+
+        <a href="/buyers/billing">🧾 Monthly Buyer Billing</a>
+
+        <a href="/buyers/sales">🥛 Buyer Milk Sales</a>
+
+        <a href="/buyers/report">📊 Monthly Buyer Report</a>
+
+        <a href="/profile">👤 Admin Profile</a>
+
+        <a href="/change-password">🔐 Change Password</a>
+
+    </nav>
+
+    <div class="logout-section">
+
+        <form th:action="@{/logout}" method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="logout-btn">
+                ↪ Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>
+
+<!-- Main Dashboard -->
+
+<main class="main">
+
+    <button class="mobile-menu-btn"
+            onclick="toggleSidebar()">
+        ☰ Menu
+    </button>
+
+    <header class="header">
+
+        <div>
+            <h1>Dashboard</h1>
+            <p class="date" id="todayDate"></p>
+        </div>
+
+        <button class="add-btn"
+                onclick="showCollectionForm()">
+            + Add Collection
+        </button>
+
+    </header>
+
+    <!-- Messages -->
+
+    <p class="success"
+       th:if="${success}"
+       th:text="${success}">
+    </p>
+
+    <p class="error"
+       th:if="${error}"
+       th:text="${error}">
+    </p>
+
+    <!-- Dashboard Cards -->
+
+    <section class="cards">
+
+        <div class="card">
+            <p>Today's Collection</p>
+            <h2>
+                <span th:text="${#numbers.formatDecimal(todayLitres, 1, 2)}">0.00</span> L
+            </h2>
+        </div>
+
+        <div class="card">
+            <p>Total Vendors</p>
+            <h2 th:text="${totalVendors}">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Today's Amount</p>
+            <h2>
+                ₹<span th:text="${#numbers.formatDecimal(todayAmount, 1, 2)}">0.00</span>
+            </h2>
+        </div>
+
+        <div class="card">
+            <p>Pending Vendor Payments</p>
+            <h2>
+                ₹<span th:text="${#numbers.formatDecimal(pendingPayments, 1, 2)}">0.00</span>
+            </h2>
+        </div>
+
+    </section>
+
+    <!-- Daily Milk Report -->
+
+    <section class="daily-report" id="dailyMilkReport">
+
+        <h2>Daily Milk Report</h2>
+
+        <form action="/" method="get" class="report-date-form">
+
+            <div class="form-group">
+                <label for="reportDate">Select Report Date</label>
+
+                <input type="date"
+                       id="reportDate"
+                       name="reportDate"
+                       th:value="${selectedReportDate}"
+                       th:max="${maxReportDate}"
+                       required>
+            </div>
+
+            <button type="submit" class="add-btn">
+                View Report
+            </button>
+
+        </form>
+
+        <div class="report-cards">
+
+            <div class="report-card">
+
+                <h3>🌅 Morning</h3>
+
+                <p class="report-value">
+                    Total Milk
+                    <strong>
+                        <span th:text="${#numbers.formatDecimal(morningLitres, 1, 2)}">0.00</span> L
+                    </strong>
+                </p>
+
+                <p class="report-value">
+                    Total Amount
+                    <strong>
+                        ₹<span th:text="${#numbers.formatDecimal(morningAmount, 1, 2)}">0.00</span>
+                    </strong>
+                </p>
+
+            </div>
+
+            <div class="report-card">
+
+                <h3>🌇 Evening</h3>
+
+                <p class="report-value">
+                    Total Milk
+                    <strong>
+                        <span th:text="${#numbers.formatDecimal(eveningLitres, 1, 2)}">0.00</span> L
+                    </strong>
+                </p>
+
+                <p class="report-value">
+                    Total Amount
+                    <strong>
+                        ₹<span th:text="${#numbers.formatDecimal(eveningAmount, 1, 2)}">0.00</span>
+                    </strong>
+                </p>
+
+            </div>
+
+            <div class="report-card total">
+
+                <h3>📊 Daily Total</h3>
+
+                <p class="report-value">
+                    Total Milk
+                    <strong>
+                        <span th:text="${#numbers.formatDecimal(dailyTotalLitres, 1, 2)}">0.00</span> L
+                    </strong>
+                </p>
+
+                <p class="report-value">
+                    Total Amount
+                    <strong>
+                        ₹<span th:text="${#numbers.formatDecimal(dailyTotalAmount, 1, 2)}">0.00</span>
+                    </strong>
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Milk Collection Form -->
+
+    <section class="form-section" id="collectionForm">
+
+        <h2>New Milk Collection</h2>
+
+        <p style="color:#718078; margin-bottom:18px;">
+            Enter the vendor's unique ID to record milk collection.
+            You can enter collections for previous dates too.
+        </p>
+
+        <form action="/collections/add" method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Vendor Unique ID</label>
+
+                    <input type="number"
+                           name="vendorId"
+                           placeholder="Enter Vendor ID"
+                           min="1"
+                           max="500"
+                           step="1"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Collection Date</label>
+
+                    <input type="date"
+                           name="collectionDate"
+                           th:value="${maxCollectionDate}"
+                           th:max="${maxCollectionDate}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Collection Session</label>
+
+                    <select name="session" required>
+                        <option value="Morning">Morning</option>
+                        <option value="Evening">Evening</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Milk Quantity (Litres)</label>
+
+                    <input type="number"
+                           name="litres"
+                           placeholder="Enter litres"
+                           min="0.01"
+                           step="0.01"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Fat Percentage (%)</label>
+
+                    <input type="number"
+                           name="fat"
+                           placeholder="Enter fat percentage"
+                           min="0.1"
+                           max="15"
+                           step="0.1"
+                           required>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="save-btn">
+                    Save Milk Collection
+                </button>
+
+                <button type="button"
+                        class="cancel-btn"
+                        onclick="hideCollectionForm()">
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Collection Receipt -->
+
+    <section class="section receipt" th:if="${total != null}">
+
+        <h2>Milk Collection Receipt</h2>
+
+        <p>
+            Vendor:
+            <strong th:text="${vendorName}"></strong>
+        </p>
+
+        <p>
+            Session:
+            <strong th:text="${session}"></strong>
+        </p>
+
+        <p>
+            Quantity:
+            <strong th:text="${litres + ' Litres'}"></strong>
+        </p>
+
+        <p>
+            Fat:
+            <strong th:text="${fat + '%'}"></strong>
+        </p>
+
+        <p>
+            Rate per Litre:
+            ₹<strong th:text="${#numbers.formatDecimal(rate, 1, 2)}"></strong>
+        </p>
+
+        <h3>
+            Total Amount:
+            ₹<span th:text="${#numbers.formatDecimal(total, 1, 2)}"></span>
+        </h3>
+
+    </section>
+
+    <!-- Recent Milk Collections -->
+
+    <section class="section" id="recentCollections">
+
+        <h2>Recent Milk Collections</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Vendor ID</th>
+                        <th>Vendor Name</th>
+                        <th>Session</th>
+                        <th>Quantity</th>
+                        <th>Fat</th>
+                        <th>Rate</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="c : ${collections}">
+
+                        <td th:text="${c.vendor.vendorId}"></td>
+                        <td th:text="${c.vendor.name}"></td>
+                        <td th:text="${c.session}"></td>
+                        <td th:text="${c.litres + ' L'}"></td>
+                        <td th:text="${c.fat + '%'}"></td>
+
+                        <td th:text="${'₹' + #numbers.formatDecimal(c.rate, 1, 2)}"></td>
+
+                        <td th:text="${'₹' + #numbers.formatDecimal(c.totalAmount, 1, 2)}"></td>
+
+                        <td th:text="${#temporals.format(c.collectionDate, 'dd-MM-yyyy HH:mm')}"></td>
+
+                        <td>
+                            <span class="status">Recorded</span>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(collections)}">
+                        <td colspan="9" style="text-align:center;">
+                            No milk collections recorded yet.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+// Display today's date
+
+document.getElementById("todayDate").textContent =
+    new Date().toLocaleDateString("en-IN", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+
+// Show collection form
+
+function showCollectionForm() {
+
+    document.getElementById("collectionForm").style.display = "block";
+
+    document.getElementById("collectionForm").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+// Hide collection form
+
+function hideCollectionForm() {
+    document.getElementById("collectionForm").style.display = "none";
+}
+
+// Open mobile sidebar
+
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+    document.getElementById("mobileOverlay").classList.toggle("show");
+}
+
+// Close mobile sidebar
+
+function closeSidebar() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("mobileOverlay").classList.remove("show");
+}
+
+</script>
+
+</body>
+</html>
